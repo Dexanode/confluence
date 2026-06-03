@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Polylock-style CSS variables (Dracula palette) ──────────────────────── */
+:root {
+  --bg-deep:    #0d0b14;
+  --bg-pane:    rgba(18, 14, 32, 0.82);
+  --bg-header:  rgba(30, 20, 52, 0.94);
+  --border:     rgba(189, 147, 249, 0.16);
+  --border-hot: rgba(255, 184, 108, 0.55);
+
+  --text:       #e8d9f5;
+  --text-dim:   #9b87b8;
+  --text-mute:  #5e5275;
+
+  --pink:       #ff79c6;
+  --purple:     #bd93f9;
+  --purple-bright: #d4b3ff;
+  --cyan:       #8be9fd;
+  --green:      #50fa7b;
+  --red:        #ff5555;
+  --yellow:     #f1fa8c;
+  --orange:     #ffb86c;
+
+  --xau:        #f7c94a;
+  --xau-dim:    rgba(247, 201, 74, 0.20);
+}
+
+* { @apply antialiased; box-sizing: border-box; }
+
+body {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  color: var(--text);
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 15% 20%, rgba(189, 147, 249, .10), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 85% 30%, rgba(255, 121, 198, .08), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 90%, rgba(247, 201, 74, .06), transparent 70%);
+  background-attachment: fixed;
+  line-height: 1.45;
+}
+
+/* ── Font alias ─────────────────────────────────────────────────────────── */
+.font-tech {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: rgba(13, 11, 20, 0.4); }
+::-webkit-scrollbar-thumb {
+  background: rgba(189, 147, 249, 0.25);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(189, 147, 249, 0.55);
+  box-shadow: 0 0 10px rgba(189, 147, 249, 0.35);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ── Glass panel — Dracula tint ─────────────────────────────────────────── */
+.glass-panel {
+  background: var(--bg-pane);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(30, 20, 52, 0.80);
+  border-color: rgba(189, 147, 249, 0.30);
+  box-shadow: 0 12px 40px rgba(189, 147, 249, 0.10), inset 0 1px 0 rgba(255,255,255,0.07);
+  transform: translateY(-3px);
+}
+
+/* ── Neon borders ───────────────────────────────────────────────────────── */
+.neon-border-purple {
+  border-color: rgba(189, 147, 249, 0.40);
+  box-shadow: 0 0 18px rgba(189, 147, 249, 0.15), inset 0 0 10px rgba(189, 147, 249, 0.05);
+}
+.neon-border-green {
+  border-color: rgba(80, 250, 123, 0.35);
+  box-shadow: 0 0 18px rgba(80, 250, 123, 0.12), inset 0 0 10px rgba(80, 250, 123, 0.05);
+}
+.neon-border-red {
+  border-color: rgba(255, 85, 85, 0.35);
+  box-shadow: 0 0 18px rgba(255, 85, 85, 0.12), inset 0 0 10px rgba(255, 85, 85, 0.05);
+}
+.neon-border-yellow {
+  border-color: rgba(241, 250, 140, 0.35);
+  box-shadow: 0 0 18px rgba(241, 250, 140, 0.10), inset 0 0 10px rgba(241, 250, 140, 0.04);
+}
+.neon-border-orange {
+  border-color: rgba(255, 184, 108, 0.40);
+  box-shadow: 0 0 18px rgba(255, 184, 108, 0.15), inset 0 0 10px rgba(255, 184, 108, 0.05);
+}
+.neon-border-cyan {
+  border-color: rgba(139, 233, 253, 0.35);
+  box-shadow: 0 0 18px rgba(139, 233, 253, 0.12), inset 0 0 10px rgba(139, 233, 253, 0.05);
+}
+
+/* ── Breathing / pulse ──────────────────────────────────────────────────── */
+@keyframes breathing {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%       { opacity: 0.65; transform: scale(1.03); }
+}
+.aura-breathing { animation: breathing 4s ease-in-out infinite; }
+
+.bg-glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+}

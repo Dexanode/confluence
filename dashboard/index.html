@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Confluence Scanner ~ XAU/USD Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── CATPPUCCIN MOCHA — yellow/gold accent ── */
+  :root {
+    --bg-deep:    #1e1e2e;
+    --bg-pane:    rgba(17, 17, 27, 0.85);
+    --bg-header:  #181825;
+    --border:     rgba(249, 226, 175, 0.14);
+    --border-hot: rgba(249, 226, 175, 0.50);
+
+    --text:       #cdd6f4;
+    --text-dim:   #bac2de;
+    --text-mute:  #6c7086;
+
+    --pink:       #f5c2e7;
+    --purple:     #cba6f7;
+    --purple-bright: #b4befe;
+    --cyan:       #89dceb;
+    --green:      #a6e3a1;
+    --red:        #f38ba8;
+    --yellow:     #f9e2af;
+    --orange:     #fab387;
+    --teal:       #94e2d5;
+    --blue:       #89b4fa;
+    --mauve:      #cba6f7;
+
+    --xau:        #f9e2af;
+    --xau-dim:    rgba(249, 226, 175, 0.20);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Fira Code', ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg-deep);
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 75% 55% at 10% 15%, rgba(249,226,175,.11), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 90% 20%, rgba(250,179,135,.08), transparent 65%),
+      radial-gradient(ellipse 55% 45% at 50% 90%, rgba(166,227,161,.07), transparent 65%),
+      linear-gradient(180deg, #1a1826 0%, #1e1e2e 50%, #181825 100%);
+    z-index: -2;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.007) 0 1px, transparent 1px 3px),
+      radial-gradient(circle at 1px 1px, rgba(249,226,175,.025) 1px, transparent 0);
+    background-size: auto, 28px 28px;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* ── AURORA KEYFRAMES ── */
+  @keyframes aurora { 0%{background-position:0% 200%} 50%{background-position:200% 0%} 100%{background-position:400% 200%} }
+  @keyframes aurora_stripe { 0%{background-position:0% 200%} 100%{background-position:200% 200%} }
+
+  /* ── TOPBAR — floating pill style ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center;
+    padding: 8px 16px;
+    background: transparent;
+    font-size: 12px; gap: 12px;
+  }
+  .workspaces {
+    display: flex; gap: 5px; align-items: center;
+    background: #11111b; border-radius: 15px;
+    padding: 4px 10px;
+    box-shadow: rgba(0,0,0,.3) 0 2px 8px;
+  }
+  .ws-sep { color: var(--text-mute); font-size: 9px; margin: 0 1px; }
+  .ws {
+    width: 26px; height: 22px;
+    display: grid; place-items: center;
+    border-radius: 10px; background: #11111b;
+    color: #b4befe; font-weight: 700; font-size: 11px;
+    text-decoration: none;
+    transition: all .3s cubic-bezier(.55,-.68,.48,1.682);
+    cursor: pointer;
+  }
+  .ws:hover { background: #313244; transform: scale(1.1); }
+  .ws-home {
+    background: var(--xau); color: #11111b; font-size: 13px;
+    box-shadow: 0 0 10px rgba(249,226,175,.45);
+  }
+  .ws-home:hover { transform: scale(1.15); box-shadow: 0 0 16px rgba(249,226,175,.7); }
+  .ws.active {
+    padding: 0 10px;
+    background: radial-gradient(circle,
+      rgba(203,166,247,1) 0%, rgba(249,226,175,1) 19%,
+      rgba(198,255,194,1) 36%, rgba(255,255,255,1) 52%,
+      rgba(148,226,213,1) 66%, rgba(180,190,254,1) 83%,
+      rgba(137,180,250,1) 100%
+    );
+    background-size: 400% 400%;
+    animation: aurora 20s ease-in-out infinite;
+    color: #11111b; box-shadow: rgba(0,0,0,.3) 0 2px 8px;
+  }
+  .topbar-title { flex: 1; display: flex; justify-content: center; }
+  .topbar-title-inner {
+    background: #11111b; border-radius: 15px;
+    padding: 5px 22px; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-dim);
+    box-shadow: rgba(0,0,0,.25) 0 2px 8px;
+  }
+  .topbar-right { display: flex; gap: 8px; align-items: center; font-size: 11px; }
+  .tr-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: #11111b; border-radius: 15px;
+    padding: 4px 14px; color: var(--text-dim);
+    box-shadow: rgba(0,0,0,.25) 0 2px 8px;
+  }
+  .tr-pill .hot { color: var(--xau); font-weight: 600; }
+  .clock-pill {
+    background: linear-gradient(118deg,
+      rgba(205,214,244,1) 5%, rgba(243,139,168,1) 5%, rgba(243,139,168,1) 20%,
+      rgba(205,214,244,1) 20%, rgba(205,214,244,1) 40%, rgba(243,139,168,1) 40%,
+      rgba(243,139,168,1) 60%, rgba(205,214,244,1) 60%, rgba(205,214,244,1) 80%,
+      rgba(243,139,168,1) 80%, rgba(243,139,168,1) 95%, rgba(205,214,244,1) 95%
+    );
+    background-size: 200% 300%; animation: aurora_stripe 4s linear infinite;
+    border-radius: 15px; padding: 5px 16px;
+    font-size: 13px; font-weight: 700;
+    color: #11111b; text-shadow: 0 0 4px rgba(0,0,0,.3);
+    box-shadow: rgba(0,0,0,.25) 0 2px 8px;
+  }
+  .topbar-right .live-dot {
+    display: inline-block; width: 6px; height: 6px;
+    background: var(--green); border-radius: 50%;
+    animation: pulse_dot 1.6s ease-in-out infinite;
+    vertical-align: middle; margin-right: 3px;
+  }
+  @keyframes pulse_dot { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── LAYOUT — 3-col × 2-row ──────────────────────── */
+  .desktop {
+    display: grid;
+    grid-template-columns: 1.1fr 1.25fr 1.05fr;
+    grid-template-rows: auto auto;
+    gap: 13px;
+    padding: 13px;
+    min-height: calc(100vh - 80px);
+  }
+  .pane-stats   { grid-column: 1; grid-row: 1; }
+  .pane-hero    { grid-column: 2; grid-row: 1; }
+  .pane-levels  { grid-column: 3; grid-row: 1; }
+  .pane-history { grid-column: 3; grid-row: 2; }
+  .pane-logs    { grid-column: 1; grid-row: 2; }
+  .pane-signal  { grid-column: 2; grid-row: 2; }
+
+  /* ── PANE ────────────────────────────────────────── */
+  .pane {
+    background: var(--bg-pane);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0,0,0,.48), inset 0 1px 0 rgba(249,226,175,.05);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .pane:hover {
+    border-color: rgba(249,226,175,.25);
+    box-shadow: 0 12px 40px rgba(0,0,0,.55), 0 0 24px rgba(249,226,175,.07), inset 0 1px 0 rgba(249,226,175,.07);
+  }
+  .pane.pane-alert {
+    border-color: rgba(80, 250, 123, .5) !important;
+    box-shadow: 0 0 32px rgba(80,250,123,.18), 0 8px 32px rgba(0,0,0,.5) !important;
+    animation: alert-glow 1s ease-in-out infinite alternate;
+  }
+  @keyframes alert-glow {
+    from { box-shadow: 0 0 20px rgba(80,250,123,.15), 0 8px 32px rgba(0,0,0,.5); }
+    to   { box-shadow: 0 0 40px rgba(80,250,123,.35), 0 8px 32px rgba(0,0,0,.5); }
+  }
+
+  .pane-header {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 12px 6px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    letter-spacing: .3px;
+    flex-shrink: 0;
+  }
+  .pane-header .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .pane-header .dot.r { background: #f38ba8; }
+  .pane-header .dot.y { background: #f9e2af; }
+  .pane-header .dot.g { background: #a6e3a1; }
+  .pane-header .prompt { color: var(--xau); margin-left: 8px; }
+  .pane-header .user   { color: var(--teal); }
+  .pane-header .at     { color: var(--text-mute); }
+  .pane-header .host   { color: var(--blue); }
+  .pane-header .cmd    { color: var(--text); margin-left: 6px; }
+
+  .pane-body { flex: 1; padding: 12px 14px; overflow: auto; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(249,226,175,.22); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(249,226,175,.4); }
+
+  /* ── STATS PANE ──────────────────────────────────── */
+  .stats-title {
+    color: var(--xau);
+    font-weight: 600;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+    font-size: 13px;
+  }
+  .stats-rule { color: var(--text-mute); font-size: 10px; margin-bottom: 8px; user-select: none; }
+  .stat-row {
+    display: flex; justify-content: space-between;
+    padding: 2px 0; font-size: 12.5px;
+  }
+  .stat-row .label { color: var(--text-dim); }
+  .stat-row .value { color: var(--text); font-weight: 500; }
+  .stat-row .value.pos  { color: var(--green); }
+  .stat-row .value.neg  { color: var(--red); }
+  .stat-row .value.warn { color: var(--yellow); }
+  .stat-row .value.xau  { color: var(--xau); }
+  .stat-row .value.purple { color: var(--purple); }
+  .stat-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* ── HERO PANE ───────────────────────────────────── */
+  .hero {
+    position: relative; flex: 1;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 220px;
+    background:
+      linear-gradient(135deg, rgba(247,201,74,.08), transparent 55%),
+      linear-gradient(45deg, rgba(189,147,249,.06), transparent 55%);
+  }
+  /* Background image layer */
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image: url('power.jpg');
+    background-size: cover;
+    background-position: center 40%;
+    opacity: 0.38;
+    filter: grayscale(30%) brightness(0.75) saturate(0.7);
+    z-index: 0;
+  }
+  /* Light uniform overlay */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    z-index: 1;
+    background: rgba(13, 11, 20, 0.28);
+  }
+  .hero::after { display: none; }
+  .hero-content { position: relative; z-index: 2; text-align: center; padding: 20px; }
+  .hero-glyph { font-size: 11px; color: var(--xau); letter-spacing: 4px; margin-bottom: 10px; opacity: .8; }
+  .hero-name {
+    font-size: 44px; font-weight: 700; color: var(--text); letter-spacing: 2px; margin-bottom: 4px;
+    text-shadow: 0 0 28px rgba(247,201,74,.50), 0 2px 8px rgba(0,0,0,.9);
+  }
+  .hero-tagline { font-size: 12px; color: var(--orange); letter-spacing: 3px; font-weight: 400; margin-bottom: 6px; }
+  .hero-jp { font-size: 11px; color: var(--text-dim); letter-spacing: 2px; opacity: .65; }
+  .hero-price {
+    margin-top: 14px;
+    font-size: 32px; font-weight: 700; color: var(--xau);
+    text-shadow: 0 0 16px rgba(247,201,74,.5);
+    letter-spacing: 1px;
+  }
+  .hero-price-sub { font-size: 12px; margin-top: 2px; color: var(--text-dim); }
+  .hero-status {
+    margin-top: 10px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px;
+    background: rgba(80,250,123,.10);
+    border: 1px solid rgba(80,250,123,.30);
+    border-radius: 20px;
+    font-size: 10px; color: var(--green); letter-spacing: 1px;
+  }
+  .pulse {
+    width: 6px; height: 6px; background: var(--green); border-radius: 50%;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(80,250,123,.6); opacity: 1; }
+    50%       { box-shadow: 0 0 0 6px rgba(80,250,123,0); opacity: .6; }
+  }
+
+  /* ── LEVELS PANE ─────────────────────────────────── */
+  .levels-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .levels-tab {
+    flex: 1; padding: 4px 0; text-align: center;
+    font-size: 10px; letter-spacing: 1px; font-weight: 600;
+    border-radius: 6px; cursor: pointer; border: 1px solid;
+    transition: all .15s;
+  }
+  .levels-tab.sup { color: var(--green); border-color: rgba(80,250,123,.3); background: rgba(80,250,123,.07); }
+  .levels-tab.res { color: var(--red);   border-color: rgba(255,85,85,.3);   background: rgba(255,85,85,.07); }
+  .levels-tab.active.sup { background: rgba(80,250,123,.18); border-color: rgba(80,250,123,.55); }
+  .levels-tab.active.res { background: rgba(255,85,85,.18);  border-color: rgba(255,85,85,.55);  }
+
+  .level-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 8px; margin-bottom: 4px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 6px;
+    font-size: 12px;
+    transition: background .15s;
+  }
+  .level-row:hover { background: rgba(255,255,255,.05); }
+  .level-price { font-weight: 700; font-size: 13px; }
+  .level-price.sup { color: var(--green); }
+  .level-price.res { color: var(--red); }
+  .level-type {
+    font-size: 9px; padding: 2px 5px; border-radius: 3px;
+    font-weight: 600; letter-spacing: .5px;
+  }
+  .level-type.sup { background: rgba(80,250,123,.12); color: var(--green); border: 1px solid rgba(80,250,123,.25); }
+  .level-type.res { background: rgba(255,85,85,.10);  color: var(--red);   border: 1px solid rgba(255,85,85,.22);  }
+  .level-dots { display: flex; gap: 2px; }
+  .level-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .level-dot.filled.sup { background: var(--green); }
+  .level-dot.filled.res { background: var(--red); }
+  .golden-tag { font-size: 9px; color: var(--xau); font-weight: 600; }
+
+  /* ── SIGNAL PANE ─────────────────────────────────── */
+  .signal-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;
+  }
+  .sig-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 10px 8px;
+    text-align: center;
+  }
+  .sig-card .sig-lbl { font-size: 9px; color: var(--text-mute); letter-spacing: 1.5px; margin-bottom: 4px; }
+  .sig-card .sig-val { font-size: 18px; font-weight: 700; }
+  .sig-card .sig-sub { font-size: 9px; color: var(--text-dim); margin-top: 2px; }
+  .sig-val.pos    { color: var(--green); }
+  .sig-val.neg    { color: var(--red); }
+  .sig-val.warn   { color: var(--yellow); }
+  .sig-val.xau    { color: var(--xau); }
+  .sig-val.purple { color: var(--purple-bright); }
+
+  .confluence-bar-label { font-size: 10px; color: var(--xau); letter-spacing: 2px; margin-bottom: 8px; }
+  .conf-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; }
+  .conf-name { width: 90px; color: var(--text-dim); flex-shrink: 0; }
+  .conf-bar-bg { flex: 1; height: 5px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; }
+  .conf-bar-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+  .conf-bar-fill.buy  { background: linear-gradient(90deg, var(--green), rgba(80,250,123,.5)); }
+  .conf-bar-fill.sell { background: linear-gradient(90deg, var(--red), rgba(255,85,85,.5)); }
+  .conf-val { font-size: 11px; font-weight: 600; min-width: 30px; text-align: right; }
+
+  /* ── HISTORY TABLE ───────────────────────────────── */
+  .history-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .history-table thead th {
+    text-align: left; color: var(--xau); font-weight: 600;
+    padding: 4px 5px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: #11111b; backdrop-filter: blur(20px);
+    font-size: 10px; letter-spacing: .5px;
+  }
+  .history-table td { padding: 3px 5px; border-bottom: 1px dashed rgba(249,226,175,.07); color: var(--text); }
+  .history-table tr:hover td { background: rgba(249,226,175,.04); }
+  .col-num   { text-align: right; }
+  .col-muted { color: var(--text-mute); }
+  .col-win   { color: var(--green); font-weight: 600; }
+  .col-loss  { color: var(--red); font-weight: 600; }
+  .col-open  { color: var(--yellow); }
+  .col-buy   { color: var(--green); }
+  .col-sell  { color: var(--red); }
+  .history-foot {
+    display: flex; justify-content: space-between;
+    margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border);
+    color: var(--text-mute); font-size: 10px;
+  }
+
+  /* ── LOG PANE ────────────────────────────────────── */
+  .log-list { font-size: 11.5px; line-height: 1.55; }
+  .log-line { display: flex; gap: 7px; padding: 1px 0; white-space: nowrap; overflow: hidden; }
+  .log-ts  { color: var(--text-mute); flex-shrink: 0; font-size: 10px; }
+  .log-tag { flex-shrink: 0; font-weight: 600; min-width: 64px; font-size: 10.5px; }
+  .log-tag.INFO   { color: var(--cyan); }
+  .log-tag.SIGNAL { color: var(--xau); }
+  .log-tag.BUY    { color: var(--green); }
+  .log-tag.SELL   { color: var(--red); }
+  .log-tag.WIN    { color: var(--green); }
+  .log-tag.LOSS   { color: var(--red); }
+  .log-tag.WARN   { color: var(--yellow); }
+  .log-tag.ERROR  { color: var(--red); }
+  .log-msg { color: var(--text); overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+  .log-cursor {
+    display: inline-block; width: 7px; height: 12px;
+    background: var(--xau); vertical-align: text-bottom;
+    animation: blink 1s steps(2) infinite; margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── BOT CONTROL BADGE ───────────────────────────── */
+  .bot-badge {
+    margin-top: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: .5px;
+    border: 1px solid;
+  }
+  .bot-badge.online  { background: rgba(80,250,123,.08);  border-color: rgba(80,250,123,.35);  color: var(--green); }
+  .bot-badge.offline { background: rgba(255,85,85,.08);   border-color: rgba(255,85,85,.30);   color: var(--red); }
+  .bot-controls { display: flex; gap: 6px; margin-top: 8px; }
+  .btn {
+    flex: 1; padding: 6px 0; border-radius: 6px;
+    font-family: inherit; font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; cursor: pointer; border: 1px solid;
+    transition: all .15s;
+  }
+  .btn-start { background: rgba(80,250,123,.12); border-color: rgba(80,250,123,.35); color: var(--green); }
+  .btn-start:hover:not(:disabled) { background: rgba(80,250,123,.22); }
+  .btn-stop  { background: rgba(255,85,85,.10);  border-color: rgba(255,85,85,.30);  color: var(--red); }
+  .btn-stop:hover:not(:disabled) { background: rgba(255,85,85,.20); }
+  .btn:disabled { opacity: .3; cursor: not-allowed; }
+
+  /* ── BOTTOM DOCK ─────────────────────────────────── */
+  .dock {
+    position: fixed; bottom: 13px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 8px; padding: 6px 12px;
+    background: #11111b;
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(249,226,175,.15);
+    border-radius: 20px;
+    z-index: 50;
+    box-shadow: 0 8px 32px rgba(0,0,0,.6), 0 0 0 1px rgba(249,226,175,.05);
+  }
+  .dock-icon {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 8px; cursor: pointer;
+    font-size: 16px; transition: all .15s; color: var(--text-dim);
+  }
+  .dock-icon:hover { transform: translateY(-3px); }
+  .dock-icon.xauico  { background: rgba(249,226,175,.15); color: var(--xau); border: 1px solid rgba(249,226,175,.35); }
+  .dock-icon.chart   { background: rgba(203,166,247,.85); color: #11111b; }
+  .dock-icon.signal  { background: rgba(243,139,168,.85); color: #11111b; }
+  .dock-icon.tg      { background: rgba(166,227,161,.85); color: #11111b; }
+  .dock-icon.info    { background: rgba(137,220,235,.85); color: #11111b; }
+
+  /* ── RESPONSIVE ──────────────────────────────────── */
+  @media (max-width: 1150px) {
+    .desktop { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .pane-stats  { grid-column: 1; grid-row: 1; }
+    .pane-hero   { grid-column: 2; grid-row: 1; }
+    .pane-levels { grid-column: 1; grid-row: 2; }
+    .pane-signal { grid-column: 2; grid-row: 2; }
+    .pane-logs   { grid-column: 1; grid-row: 3; }
+    .pane-history{ grid-column: 2; grid-row: 3; }
+  }
+  @media (max-width: 720px) {
+    .desktop { grid-template-columns: 1fr; }
+    .pane-stats, .pane-hero, .pane-levels, .pane-signal, .pane-logs, .pane-history {
+      grid-column: 1; grid-row: auto;
+    }
+    .hero-name  { font-size: 32px; }
+    .hero-price { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="workspaces">
+    <a class="ws ws-home" href="http://43.134.160.161:3003" title="Hub" style="text-decoration:none;">🏠</a>
+    <span class="ws-sep">│</span>
+    <a class="ws" href="http://43.134.160.161:3000" title="Meridian" style="text-decoration:none;">1</a>
+    <a class="ws" href="http://43.134.160.161:3001" title="Charon" style="text-decoration:none;">2</a>
+    <a class="ws" href="http://43.134.160.161:3456" title="Polylock" style="text-decoration:none;">3</a>
+    <a class="ws active" href="http://43.134.160.161:3002" title="Confluence" style="text-decoration:none;">4</a>
+    <a class="ws" href="http://43.134.160.161:3005" title="Dexamev" style="text-decoration:none;">5</a>
+  </div>
+  <div class="topbar-title"><div class="topbar-title-inner">Confluence · XAU/USD</div></div>
+  <div class="topbar-right">
+    <div class="tr-pill">
+      <span class="hot">✦ <span id="tb-xau">$—</span></span>
+      <span><span class="live-dot"></span>LIVE</span>
+    </div>
+    <div class="clock-pill" id="tb-clock">—</div>
+  </div>
+</div>
+
+<!-- DESKTOP GRID -->
+<div class="desktop">
+
+  <!-- ── STATS PANE ─────────────────────────────── -->
+  <div class="pane pane-stats">
+    <div class="pane-header">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="user">confluence</span><span class="at">@</span><span class="host">xau-m5</span>
+      <span class="prompt">$</span><span class="cmd">bot --stats</span>
+    </div>
+    <div class="pane-body">
+      <div class="stats-title">Confluence Scanner</div>
+      <div class="stats-rule">───────────────────────────────</div>
+
+      <div class="stat-row"><span class="label">Mode:</span><span class="value warn" id="s-mode">DEMO</span></div>
+      <div class="stat-row"><span class="label">Balance:</span><span class="value xau" id="s-balance">$—</span></div>
+      <div class="stat-row"><span class="label">Time UTC:</span><span class="value" id="s-time">—</span></div>
+      <div class="stat-row"><span class="label">Open Positions:</span><span class="value" id="s-open">0</span></div>
+
+      <div class="stat-divider"></div>
+      <div class="stat-row"><span class="label">Trades Today:</span><span class="value" id="s-trades">0</span></div>
+      <div class="stat-row"><span class="label">Win / Loss:</span><span class="value" id="s-wl">0 / 0</span></div>
+      <div class="stat-row"><span class="label">Win Rate:</span><span class="value" id="s-wr">—%</span></div>
+      <div class="stat-row"><span class="label">Total Pips:</span><span class="value" id="s-pips">0.0</span></div>
+
+      <div class="stat-divider"></div>
+      <div class="stat-row"><span class="label">Symbol:</span><span class="value xau">XAUUSD.vx</span></div>
+      <div class="stat-row"><span class="label">Timeframe:</span><span class="value">M5</span></div>
+      <div class="stat-row"><span class="label">Strategy:</span><span class="value purple">Confluence S/R</span></div>
+      <div class="stat-row"><span class="label">Max Trades/Day:</span><span class="value warn">12</span></div>
+
+      <div class="stat-divider"></div>
+      <div class="bot-badge offline" id="bot-badge">
+        <span id="bot-badge-text">● BOT OFFLINE</span>
+        <span id="bot-badge-sub" style="font-size:9px;opacity:.7">idle</span>
+      </div>
+      <div style="margin-top:8px;padding:7px 10px;border-radius:6px;font-size:10px;line-height:1.6;background:rgba(189,147,249,.05);border:1px solid rgba(189,147,249,.15);color:var(--text-mute)">
+        Run scanner on Windows:<br>
+        <span style="color:var(--xau)">python confluence_scanner.py</span><br>
+        <span style="color:var(--text-dim)">--mode demo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HERO PANE ──────────────────────────────── -->
+  <div class="pane pane-hero">
+    <div class="pane-header">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="user">confluence</span><span class="at">@</span><span class="host">xau-m5</span>
+      <span class="prompt">$</span><span class="cmd">xau --live</span>
+    </div>
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="hero-glyph">◆ ◇ ◆ ◇ ◆</div>
+        <div class="hero-name">Confluence</div>
+        <div class="hero-tagline">XAU/USD M5 S/R Strategy</div>
+        <div class="hero-jp">✦ ゴールド戦略 · コンフルエンス</div>
+        <div class="hero-price" id="hero-xau">$—</div>
+        <div class="hero-price-sub" id="hero-sub">loading…</div>
+        <div class="hero-status">
+          <span class="pulse"></span>
+          <span id="hero-status-text">MONITORING · MT5 Feed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LEVELS PANE (top-right) ────────────────── -->
+  <div class="pane pane-levels">
+    <div class="pane-header">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="user">confluence</span><span class="at">@</span><span class="host">xau-m5</span>
+      <span class="prompt">$</span><span class="cmd">levels --sr</span>
+    </div>
+    <div class="pane-body">
+      <div class="levels-tabs">
+        <div class="levels-tab sup active" id="tab-sup" onclick="switchTab('sup')">▲ SUPPORT</div>
+        <div class="levels-tab res"        id="tab-res" onclick="switchTab('res')">▼ RESIST</div>
+      </div>
+      <div id="levels-sup-body"></div>
+      <div id="levels-res-body" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ── LOG PANE (bottom-left) ─────────────────── -->
+  <div class="pane pane-logs">
+    <div class="pane-header">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="user">confluence</span><span class="at">@</span><span class="host">xau-m5</span>
+      <span class="prompt">$</span><span class="cmd">tail -f confluence.log</span>
+    </div>
+    <div class="pane-body">
+      <div class="log-list" id="log-body">
+        <div class="log-line">
+          <span class="log-ts">--:--:--</span>
+          <span class="log-tag INFO">INFO</span>
+          <span class="log-msg">Initializing Confluence Scanner dashboard…<span class="log-cursor"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SIGNAL PANE (bottom-center) ───────────── -->
+  <div class="pane pane-signal">
+    <div class="pane-header">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="user">confluence</span><span class="at">@</span><span class="host">xau-m5</span>
+      <span class="prompt">$</span><span class="cmd">signal --confluence</span>
+    </div>
+    <div class="pane-body">
+      <div class="signal-grid">
+        <div class="sig-card">
+          <div class="sig-lbl">XAU PRICE</div>
+          <div class="sig-val xau" id="sig-price">—</div>
+          <div class="sig-sub">USD/oz</div>
+        </div>
+        <div class="sig-card">
+          <div class="sig-lbl">WIN RATE</div>
+          <div class="sig-val" id="sig-wr">—%</div>
+          <div class="sig-sub">30-day</div>
+        </div>
+        <div class="sig-card">
+          <div class="sig-lbl">POSITIONS</div>
+          <div class="sig-val" id="sig-pos">0</div>
+          <div class="sig-sub">open</div>
+        </div>
+      </div>
+
+      <div class="confluence-bar-label">CONFLUENCE STRENGTH METER</div>
+      <div class="conf-row">
+        <span class="conf-name">Support Zone</span>
+        <div class="conf-bar-bg"><div class="conf-bar-fill buy" id="conf-sup" style="width:0%"></div></div>
+        <span class="conf-val pos" id="conf-sup-val">—</span>
+      </div>
+      <div class="conf-row">
+        <span class="conf-name">Resist Zone</span>
+        <div class="conf-bar-bg"><div class="conf-bar-fill sell" id="conf-res" style="width:0%"></div></div>
+        <span class="conf-val neg" id="conf-res-val">—</span>
+      </div>
+      <div class="conf-row">
+        <span class="conf-name">Golden Zone</span>
+        <div class="conf-bar-bg"><div class="conf-bar-fill buy" id="conf-gold" style="width:0%;background:linear-gradient(90deg,var(--xau),rgba(247,201,74,.4))"></div></div>
+        <span class="conf-val" id="conf-gold-val" style="color:var(--xau)">—</span>
+      </div>
+
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+        <div style="font-size:10px;color:var(--xau);letter-spacing:2px;margin-bottom:6px;">NEAREST LEVELS</div>
+        <div style="font-size:11px;display:flex;justify-content:space-between;padding:2px 0;color:var(--text-dim)">
+          <span>Nearest Support:</span>
+          <span class="pos" id="nearest-sup">—</span>
+        </div>
+        <div style="font-size:11px;display:flex;justify-content:space-between;padding:2px 0;color:var(--text-dim)">
+          <span>Nearest Resist:</span>
+          <span class="neg" id="nearest-res">—</span>
+        </div>
+        <div style="font-size:11px;display:flex;justify-content:space-between;padding:2px 0;color:var(--text-dim)">
+          <span>Price vs Support:</span>
+          <span id="price-vs-sup" style="color:var(--text)">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HISTORY PANE (bottom-right) ──────────────── -->
+  <div class="pane pane-history">
+    <div class="pane-header">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="user">confluence</span><span class="at">@</span><span class="host">xau-m5</span>
+      <span class="prompt">$</span><span class="cmd">history --trades</span>
+    </div>
+    <div class="pane-body">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Dir</th>
+            <th class="col-num">Entry</th>
+            <th class="col-num">Pips</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="history-body">
+          <tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text-mute)">waiting for trades…</td></tr>
+        </tbody>
+      </table>
+      <div class="history-foot">
+        <span id="hist-count">0 trades</span>
+        <span>Updated: <span id="hist-updated">—</span></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM DOCK -->
+<div class="dock">
+  <div class="dock-icon xauico" title="Gold">✦</div>
+  <div class="dock-icon chart"  title="Chart">📊</div>
+  <div class="dock-icon signal" title="Signal">🚨</div>
+  <div class="dock-icon tg"     title="Telegram">💬</div>
+  <div class="dock-icon info"   title="Info">ℹ</div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────
+const API = '';   // same origin
+
+// ─── STATE ───────────────────────────────────────────
+let state = {
+  xauPrice: 0,
+  balance: 0,
+  botRunning: false,
+  mode: 'demo',
+  openPositions: 0,
+  tradesToday: 0,
+  winrate: { winrate: 0, wins: 0, losses: 0, total: 0, total_pips: 0 },
+  levels: { supports: [], resistances: [] },
+  trades: [],
+  logs: [],
+  activeTab: 'sup',
+};
+
+// ─── HELPERS ─────────────────────────────────────────
+const fmt2 = n => n == null || isNaN(n) ? '—' : Number(n).toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
+
+function localHHMMSS(d = new Date()) {
+  return d.toLocaleTimeString('en-GB');
+}
+function localHHMM(d = new Date()) {
+  return d.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+}
+
+// ─── API CALLS ────────────────────────────────────────
+async function fetchStatus() {
+  try {
+    const r = await fetch(`${API}/api/status`, {cache:'no-store'});
+    const d = await r.json();
+    if (d.status) {
+      state.xauPrice     = d.status.current_price || 0;
+      state.balance      = d.status.balance || 0;
+      state.mode         = d.status.mode || 'demo';
+      state.openPositions= d.status.open_positions || 0;
+      state.tradesToday  = d.status.trades_today || 0;
+      state.botRunning   = d.bot_running || false;
+    }
+    if (d.levels) state.levels = d.levels;
+    if (d.trades) state.trades = d.trades;
+    if (d.winrate) state.winrate = d.winrate;
+  } catch {}
+}
+
+async function fetchLogs() {
+  try {
+    const r = await fetch(`${API}/api/logs?limit=60`, {cache:'no-store'});
+    const d = await r.json();
+    if (d.logs) state.logs = d.logs;
+  } catch {}
+}
+
+async function fetchHistory() {
+  try {
+    const r = await fetch(`${API}/api/trades/history?limit=40`, {cache:'no-store'});
+    const d = await r.json();
+    if (d.trades) state.trades = d.trades;
+  } catch {}
+}
+
+// ─── BOT CONTROLS — disabled (scanner runs on Windows) ───
+
+// ─── LEVELS TAB ───────────────────────────────────────
+function switchTab(tab) {
+  state.activeTab = tab;
+  document.getElementById('tab-sup').classList.toggle('active', tab === 'sup');
+  document.getElementById('tab-res').classList.toggle('active', tab === 'res');
+  document.getElementById('levels-sup-body').style.display = tab === 'sup' ? '' : 'none';
+  document.getElementById('levels-res-body').style.display = tab === 'res' ? '' : 'none';
+}
+
+function renderLevels() {
+  const sups = state.levels.supports || [];
+  const ress = state.levels.resistances || [];
+
+  function levelHTML(lvl, type) {
+    const dots = [...Array(6)].map((_,i) =>
+      `<div class="level-dot ${i < (lvl.strength||0) ? 'filled' : ''} ${type}"></div>`
+    ).join('');
+    const golden = lvl.is_golden ? `<span class="golden-tag">✦ GOLDEN</span>` : '';
+    return `
+      <div class="level-row">
+        <span class="level-type ${type}">${lvl.level_type || (type==='sup'?'SUP':'RES')}</span>
+        <span class="level-price ${type}">$${(lvl.level||0).toFixed(2)}</span>
+        <div class="level-dots">${dots}</div>
+        ${golden}
+      </div>`;
+  }
+
+  document.getElementById('levels-sup-body').innerHTML =
+    sups.length ? sups.slice(0,6).map(l => levelHTML(l,'sup')).join('') :
+    `<div style="color:var(--text-mute);font-size:11px;text-align:center;padding:20px">no support levels</div>`;
+
+  document.getElementById('levels-res-body').innerHTML =
+    ress.length ? ress.slice(0,6).map(l => levelHTML(l,'res')).join('') :
+    `<div style="color:var(--text-mute);font-size:11px;text-align:center;padding:20px">no resistance levels</div>`;
+}
+
+// ─── LOGS ─────────────────────────────────────────────
+const MAX_LOGS = 60;
+let logLines = [];
+
+function addLog(tag, msg) {
+  logLines.push({ ts: localHHMMSS(), tag, msg });
+  if (logLines.length > MAX_LOGS) logLines.shift();
+  renderLogs();
+}
+
+function mergeServerLogs(serverLogs) {
+  if (!serverLogs.length) return;
+  serverLogs.slice(0, 20).reverse().forEach(l => {
+    const tag = l.level || 'INFO';
+    const msg = l.message || '';
+    const ts  = l.created_at ? new Date(l.created_at).toLocaleTimeString('en-GB') : '--:--:--';
+    if (!logLines.find(x => x.ts === ts && x.msg === msg)) {
+      logLines.push({ ts, tag, msg });
+    }
+  });
+  while (logLines.length > MAX_LOGS) logLines.shift();
+  renderLogs();
+}
+
+function renderLogs() {
+  const el = document.getElementById('log-body');
+  el.innerHTML = [...logLines].reverse().slice(0,30).map(l => `
+    <div class="log-line">
+      <span class="log-ts">${l.ts}</span>
+      <span class="log-tag ${l.tag}">${l.tag}</span>
+      <span class="log-msg">${l.msg}</span>
+    </div>
+  `).join('') + '<div class="log-line"><span class="log-msg"><span class="log-cursor"></span></span></div>';
+}
+
+// ─── HISTORY ──────────────────────────────────────────
+function renderHistory() {
+  const tbody = document.getElementById('history-body');
+  const trades = state.trades || [];
+  if (!trades.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text-mute)">no completed trades yet…</td></tr>';
+    document.getElementById('hist-count').textContent = '0 trades';
+    return;
+  }
+  tbody.innerHTML = trades.slice(0,30).map(t => {
+    const dir    = t.direction || '—';
+    const status = t.status   || 'open';
+    const pips   = t.profit_pips;
+    const dirCls  = dir === 'BUY' ? 'col-buy' : 'col-sell';
+    const resCls  = status === 'closed' ? (pips >= 0 ? 'col-win' : 'col-loss') : 'col-open';
+    const resText = status === 'closed' ? (pips >= 0 ? 'WIN' : 'LOSS') : 'OPEN';
+    const pipsStr = pips != null ? (pips >= 0 ? '+' : '') + pips.toFixed(1) : '—';
+    const entryTime = t.entry_time ? t.entry_time.slice(11,16) : '—';
+    return `<tr>
+      <td class="col-muted">${entryTime}</td>
+      <td class="${dirCls}">${dir}</td>
+      <td class="col-num">$${(t.entry_price||0).toFixed(2)}</td>
+      <td class="col-num ${pips>=0?'col-buy':'col-sell'}">${pipsStr}</td>
+      <td class="${resCls}">${resText}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('hist-count').textContent = trades.length + ' trades';
+  document.getElementById('hist-updated').textContent = localHHMMSS();
+}
+
+// ─── MAIN RENDER ──────────────────────────────────────
+function renderAll() {
+  const price = state.xauPrice;
+  const wr    = state.winrate;
+
+  // Top bar
+  document.getElementById('tb-xau').textContent = price > 0 ? '$' + fmt2(price) : '$—';
+  document.getElementById('tb-clock').textContent = localHHMMSS() + ' LOCAL';
+
+  // Stats
+  document.getElementById('s-mode').textContent    = (state.mode || 'demo').toUpperCase();
+  document.getElementById('s-balance').textContent = state.balance > 0 ? '$' + fmt2(state.balance) : '$—';
+  document.getElementById('s-time').textContent    = localHHMMSS();
+  document.getElementById('s-open').textContent    = state.openPositions;
+  document.getElementById('s-trades').textContent  = state.tradesToday;
+  document.getElementById('s-wl').textContent      = `${wr.wins || 0} / ${wr.losses || 0}`;
+  document.getElementById('s-wr').textContent      = wr.winrate > 0 ? wr.winrate + '%' : '—%';
+  const wrEl = document.getElementById('s-wr');
+  wrEl.className = 'value ' + (wr.winrate >= 50 ? 'pos' : wr.winrate > 0 ? 'neg' : '');
+  document.getElementById('s-pips').textContent    = wr.total_pips != null ? (wr.total_pips >= 0 ? '+' : '') + wr.total_pips.toFixed(1) : '0.0';
+  const pipsEl = document.getElementById('s-pips');
+  pipsEl.className = 'value ' + ((wr.total_pips||0) >= 0 ? 'pos' : 'neg');
+
+  // Bot badge
+  const badge = document.getElementById('bot-badge');
+  badge.className = 'bot-badge ' + (state.botRunning ? 'online' : 'offline');
+  document.getElementById('bot-badge-text').textContent = state.botRunning ? '● BOT ONLINE' : '● BOT OFFLINE';
+  document.getElementById('bot-badge-sub').textContent  = state.botRunning ? 'scanning...' : 'idle';
+
+  // Hero
+  document.getElementById('hero-xau').textContent = price > 0 ? '$' + fmt2(price) : '$—';
+  const heroSub = document.getElementById('hero-sub');
+  if (state.botRunning) {
+    heroSub.textContent = '▲ ' + state.openPositions + ' position(s) open';
+    heroSub.style.color = state.openPositions > 0 ? 'var(--green)' : 'var(--text-dim)';
+    document.getElementById('hero-status-text').textContent = 'SCANNING · MT5 Feed';
+  } else {
+    heroSub.textContent = 'bot offline — monitoring paused';
+    heroSub.style.color = 'var(--text-mute)';
+    document.getElementById('hero-status-text').textContent = 'STANDBY · MT5 Feed';
+  }
+  if (price > 0) {
+    document.getElementById('hero-xau').style.color = 'var(--xau)';
+  }
+
+  // Signal cards
+  document.getElementById('sig-price').textContent = price > 0 ? '$' + fmt2(price) : '—';
+  document.getElementById('sig-wr').textContent     = wr.winrate > 0 ? wr.winrate + '%' : '—%';
+  const sigWr = document.getElementById('sig-wr');
+  sigWr.className = 'sig-val ' + (wr.winrate >= 50 ? 'pos' : wr.winrate > 0 ? 'neg' : 'warn');
+  document.getElementById('sig-pos').textContent = state.openPositions;
+  const sigPos = document.getElementById('sig-pos');
+  sigPos.className = 'sig-val ' + (state.openPositions > 0 ? 'warn' : 'purple');
+
+  // Confluence bars from levels
+  const sups = state.levels.supports  || [];
+  const ress = state.levels.resistances || [];
+  const maxStrength = 6;
+  const supStr  = sups.length  ? Math.max(...sups.map(l  => l.strength||0)) : 0;
+  const resStr  = ress.length  ? Math.max(...ress.map(l  => l.strength||0)) : 0;
+  const goldCnt = [...sups, ...ress].filter(l => l.is_golden).length;
+
+  document.getElementById('conf-sup').style.width = ((supStr / maxStrength) * 100) + '%';
+  document.getElementById('conf-sup-val').textContent = sups.length + ' lvls';
+  document.getElementById('conf-res').style.width = ((resStr / maxStrength) * 100) + '%';
+  document.getElementById('conf-res-val').textContent = ress.length + ' lvls';
+  document.getElementById('conf-gold').style.width = Math.min(100, goldCnt * 25) + '%';
+  document.getElementById('conf-gold-val').textContent = goldCnt + ' zones';
+
+  // Nearest levels
+  if (price > 0) {
+    const nearSup = sups.filter(l => l.level < price).sort((a,b) => b.level - a.level)[0];
+    const nearRes = ress.filter(l => l.level > price).sort((a,b) => a.level - b.level)[0];
+    document.getElementById('nearest-sup').textContent = nearSup ? '$' + (nearSup.level||0).toFixed(2) : '—';
+    document.getElementById('nearest-res').textContent = nearRes ? '$' + (nearRes.level||0).toFixed(2) : '—';
+    if (nearSup) {
+      const dist = (price - nearSup.level).toFixed(2);
+      document.getElementById('price-vs-sup').textContent = '+$' + dist + ' above';
+      document.getElementById('price-vs-sup').style.color = 'var(--green)';
+    }
+  }
+
+  renderLevels();
+  renderHistory();
+}
+
+// ─── TICK ─────────────────────────────────────────────
+let tickCount = 0;
+
+async function tick() {
+  await fetchStatus();
+  if (tickCount % 3 === 0) await fetchLogs().then(() => mergeServerLogs(state.logs));
+  if (tickCount % 4 === 0) await fetchHistory();
+
+  if (tickCount % 12 === 0 && state.xauPrice > 0) {
+    addLog('INFO', `XAU $${fmt2(state.xauPrice)} | Pos: ${state.openPositions} | WR: ${state.winrate.winrate}%`);
+  }
+
+  renderAll();
+  tickCount++;
+}
+
+// ─── INIT ─────────────────────────────────────────────
+(async function init() {
+  addLog('INFO', 'Confluence Scanner Dashboard started');
+  addLog('INFO', 'Connecting to API on port 3002…');
+  await tick();
+  setInterval(tick, 5000);
+})();
+</script>
+</body>
+</html>
